@@ -11,13 +11,9 @@ npx @skyf0xx/hedgehog init --permaweb-os-app
 ## What it does
 
 - Builds one of three shapes: a front end only, a process only, or both.
-- Generates each feature from a kind (`records`, `game`, `page`,
-  `local`, `process`) and checks each layer: Lua lint and simulator tests
-  that model the node's rules, page weight, CSP and hosting rules.
 - Runs the whole app locally against a devnode that serves arweave.net's
-  HTTP paths, with dev identities and adjustable chain speed.
-- Deploys when you ask, signed with the Gleam wallet, and prints the
-  links to test.
+  HTTP paths.
+- Deploys on approval and signed with the Gleam wallet
 
 ## Layout
 
