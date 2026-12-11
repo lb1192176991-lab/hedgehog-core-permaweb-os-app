@@ -1,0 +1,71 @@
+name: Check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+# Read-only token, no secrets: safe to approve on a fork's pull request.
+# Keep it on `pull_request`, never `pull_request_target`.
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm pack --dry-run
+      - run: npx --yes @skyf0xx/hedgehog@latest core check workspace/core.yaml
+
+  # Generates an app of each shape from a fresh copy of the workspace and
+  # runs every layer's verify, as a project would. Nothing touches arweave.net.
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shape: full
+            features: "entries:records daily:game"
+          - shape: frontend
+            features: "timer:local about:page"
+          - shape: backend
+            features: "names:records"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: cp -r workspace "$RUNNER_TEMP/app"
+      - working-directory: ${{ runner.temp }}/app
+        env:
+          SHAPE: ${{ matrix.shape }}
+          FEATURES: ${{ matrix.features }}
+        run: |
+          set -e
+          pnpm install --frozen-lockfile
+          node tools/pw.mjs doctor
+          node tools/pw.mjs app --shape "$SHAPE" --name "CI $SHAPE"
+          for f in $FEATURES; do node tools/pw.mjs feature add "${f%%:*}" --kind "${f##*:}"; done
+          node tools/pw.mjs new-app
+          node tools/pw.mjs check shell
+          for f in $FEATURES; do
+            n="${f%%:*}"
+            node tools/pw.mjs new-feature "$n" --process
+            node tools/pw.mjs check process "$n"
+            node tools/pw.mjs new-feature "$n" --ui
+            node tools/pw.mjs check ui "$n"
+          done
+          node tools/pw.mjs link-features
+          node tools/pw.mjs check ship

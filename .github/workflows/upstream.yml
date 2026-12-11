@@ -1,0 +1,36 @@
+name: Upstream
+
+# Weekly: checks the HyperBEAM pull requests behind this core's "not possible
+# today" limits and fails when one changes state, so the failure notifies
+# maintainers. A change is confirmed live and written into the skills by the
+# permaweb-update skill, never automatically.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  limits:
+    runs-on: ubuntu-latest
+    if: github.repository == 'skyf0xx/hedgehog-core-permaweb-os-app'
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          moved=0
+          for want in "1101 OPEN process-to-process push" "1144 OPEN block timestamps" "857 CLOSED mempool scheduling"; do
+            set -- $want
+            pr=$1; expected=$2; shift 2
+            state=$(gh pr view "$pr" -R permaweb/HyperBEAM --json state --jq .state)
+            if [ "$state" != "$expected" ]; then
+              echo "::warning::PR #$pr ($*) is $state, was $expected"; moved=1
+            fi
+          done
+          if [ "$moved" = 1 ]; then
+            echo "Upstream moved: run the permaweb-update skill." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "limits unchanged"

@@ -1,0 +1,41 @@
+{
+  "name": "@skyf0xx/hedgehog-core-permaweb-os-app",
+  "version": "0.1.0",
+  "description": "Hedgehog's permaweb-os-app core: static front ends on Arweave and lua@5.3a processes on arweave.net, built and tested locally against a devnode, deployed with the Gleam wallet.",
+  "type": "module",
+  "scripts": {
+    "release": "npm version patch -m \"chore: bump version to %s\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skyf0xx/hedgehog-core-permaweb-os-app.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "workspace",
+    "agents",
+    "skills",
+    "CLAUDE.core.md",
+    "hedgehog-core.yaml",
+    "!workspace/node_modules/**",
+    "!workspace/dist/**",
+    "!workspace/.astro/**",
+    "!workspace/.pw/**"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "hedgehog-core",
+    "hedgehog",
+    "claude-code",
+    "permaweb",
+    "arweave",
+    "ao",
+    "lua",
+    "astro"
+  ],
+  "license": "MIT"
+}
